@@ -188,11 +188,18 @@ class SQLiteTraceStore:
         ).fetchall()
         events = tuple(json.loads(item["event_json"]) for item in event_rows)
         sequences = tuple(item["sequence"] for item in event_rows)
+        payload_events = tuple(payload.get("events", []))
         event_count_valid = (
-            len(events) == row["event_count"]
+            row["schema_version"] == SCHEMA_VERSION
+            and len(events) == row["event_count"]
             and sequences == tuple(range(1, len(events) + 1))
-            and len(events) == len(payload.get("events", []))
-            and all(item["event_id"] == event["id"] for item, event in zip(event_rows, events))
+            and len(events) == len(payload_events)
+            and events == payload_events
+            and all(
+                item["event_id"] == event["id"]
+                and item["sequence"] == event["sequence"]
+                for item, event in zip(event_rows, events)
+            )
         )
         expected_match: bool | None = None
         if expected_run is not None:
