@@ -10,6 +10,12 @@ import os
 import sqlite3
 import tempfile
 import unittest
+import sys
+from pathlib import Path
+
+# Support unittest discovery from the repository root with the src/ layout.
+_SRC = Path(__file__).resolve().parents[1] / "src"
+sys.path.insert(0, str(_SRC))
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
