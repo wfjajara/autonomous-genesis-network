@@ -17,6 +17,13 @@ if not exist ".git" (
     exit /b 1
 )
 
+where git >nul 2>&1
+if errorlevel 1 (
+    echo [ERRO] Git nao foi encontrado no PATH.
+    pause
+    exit /b 1
+)
+
 for /f "delims=" %%B in ('git branch --show-current 2^>nul') do set "CURRENT_BRANCH=%%B"
 if not "!CURRENT_BRANCH!"=="mvp/local-prototype" (
     echo [BLOQUEADO] Branch atual: !CURRENT_BRANCH!
@@ -30,13 +37,6 @@ for /f "delims=" %%A in ('git status --porcelain 2^>nul') do (
     git status --short
     echo.
     echo Preserve essas alteracoes antes de atualizar o repositorio.
-    pause
-    exit /b 1
-)
-
-where git >nul 2>&1
-if errorlevel 1 (
-    echo [ERRO] Git nao foi encontrado no PATH.
     pause
     exit /b 1
 )
