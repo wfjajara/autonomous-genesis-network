@@ -37,8 +37,9 @@ A readback is consistent only when:
 1. The run exists.
 2. The canonical payload checksum matches the stored checksum.
 3. Stored event count matches the run snapshot and the event table.
-4. Event sequence is contiguous from 1 and event IDs match their serialized records.
-5. If an expected in-memory run is supplied, its canonical payload exactly matches the stored payload.
+4. Event sequence is contiguous from 1; event rows match the event list inside the checksummed run snapshot, including sequence and IDs.
+5. The stored schema version matches the supported schema.
+6. If an expected in-memory run is supplied, its canonical payload exactly matches the stored payload.
 
 A missing run, checksum mismatch, event mismatch, or payload mismatch is reported as an issue; no automatic repair or overwrite is attempted.
 
