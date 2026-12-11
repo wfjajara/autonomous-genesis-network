@@ -44,24 +44,19 @@ A missing run, checksum mismatch, event mismatch, or payload mismatch is reporte
 
 ## Local smoke check — Windows CMD
 
-Run from the repository root after pulling the branch:
+Run from the repository root after pulling the branch. This command uses only a temporary synthetic SQLite file and removes that same file at the end.
 
 ```bat
-py -3.14 -c "import sys,tempfile,os; sys.path.insert(0,'src'); from agn.domain import Venture,Assessment,DecisionFixture; from agn.domain.types import LifecycleStage,DecisionFixtureOutcome; from agn.workflow import LocalWorkflowRuntime; from agn.persistence import SQLiteTraceStore; v=Venture('SYN-VEN-004','Synthetic Persistence Venture',LifecycleStage.INTAKE); a=Assessment('SYN-AST-004',v.id); f=DecisionFixture('SYN-DEC-004',v.id,DecisionFixtureOutcome.APPROVED_SIMULATED); run=LocalWorkflowRuntime().start_run(run_id='SYN-RUN-004',trace_id='SYN-TRC-004',request_id='SYN-REQ-004',coordinator_id='SYN-COORD-004',venture=v,assessment=a,fixture=f,objective='Validate local persistence',plan_steps=('Persist synthetic result','Read back and reconcile')); tmp=tempfile.NamedTemporaryFile(prefix='agn-i4-',suffix='.sqlite3',delete=False); db=tmp.name; tmp.close(); store=SQLiteTraceStore(db); checksum=store.save_run(run); read=store.readback(run.run_id,expected_run=run); assert read.checksum == checksum; assert read.reconciliation.consistent; assert len(read.events) == len(run.events); duplicate_blocked=False
-try:
- store.save_run(run)
-except Exception:
- duplicate_blocked=True
-assert duplicate_blocked
-store.close(); os.remove(db); print('I4: PASS')"
+py -3.14 -c "import sys,tempfile,os; sys.path.insert(0,'src'); from agn.domain import Venture,Assessment,DecisionFixture; from agn.domain.types import LifecycleStage,DecisionFixtureOutcome; from agn.workflow import LocalWorkflowRuntime; from agn.persistence import SQLiteTraceStore; v=Venture('SYN-VEN-004','Synthetic Persistence Venture',LifecycleStage.INTAKE); a=Assessment('SYN-AST-004',v.id); f=DecisionFixture('SYN-DEC-004',v.id,DecisionFixtureOutcome.APPROVED_SIMULATED); run=LocalWorkflowRuntime().start_run(run_id='SYN-RUN-004',trace_id='SYN-TRC-004',request_id='SYN-REQ-004',coordinator_id='SYN-COORD-004',venture=v,assessment=a,fixture=f,objective='Validate local persistence',plan_steps=('Persist synthetic result','Read back and reconcile')); tmp=tempfile.NamedTemporaryFile(prefix='agn-i4-',suffix='.sqlite3',delete=False); db=tmp.name; tmp.close(); store=SQLiteTraceStore(db); checksum=store.save_run(run); read=store.readback(run.run_id,expected_run=run); assert read.checksum == checksum; assert read.reconciliation.consistent; assert len(read.events) == len(run.events); duplicate_blocked=False; exec('try:\\n store.save_run(run)\\nexcept Exception:\\n duplicate_blocked=True'); assert duplicate_blocked; store.close(); os.remove(db); print('I4: PASS')"
 ```
 
-Expected output: `I4: PASS`. The smoke check creates and removes only its own temporary synthetic test database.
+Expected output: `I4: PASS`.
 
 ## Status and dependencies
 
-- I4 source/documentation: proposed for the authorized local prototype branch.
-- Local smoke check: must be executed on the CEO's Windows machine.
+- I4 source: IMPLEMENTED on `mvp/local-prototype`; GitHub readback verification pending.
+- I4 documentation: IMPLEMENTED on `mvp/local-prototype`; GitHub readback verification pending.
+- Local smoke check: pending CEO execution.
 - I5 test/QA and I6 acceptance package remain blocked until I4 validation.
 - AUD9-01 and AUD9-02 remain OPEN.
 - No merge, release, deployment, production change, external integration, or change to `main`.
