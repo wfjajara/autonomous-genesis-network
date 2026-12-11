@@ -18,6 +18,13 @@ from .domain.models import (
 )
 from .domain.types import DecisionFixtureOutcome, TaskStatus
 from .domain.validation import require_non_empty, require_synthetic_id
+from .controls import (
+    DecisionStatus,
+    FailClosedPolicyEngine,
+    PolicyContext,
+    PolicyDeniedError,
+    PolicyFixture,
+)
 
 
 class WorkflowStage(StrEnum):
@@ -186,6 +193,43 @@ class LocalWorkflowRuntime:
 
     def __init__(self) -> None:
         self._coordinators: dict[str, LocalCoordinator] = {}
+
+    def start_controlled_run(
+        self,
+        *,
+        policy_context: PolicyContext | None,
+        policy_fixture: PolicyFixture | None,
+        run_id: str,
+        trace_id: str,
+        request_id: str,
+        coordinator_id: str,
+        venture: Venture,
+        assessment: Assessment,
+        fixture: DecisionFixture,
+        objective: str,
+        plan_steps: tuple[str, ...],
+    ) -> WorkflowRun:
+        """Run only after a matching synthetic policy fixture returns ALLOW."""
+        decision = FailClosedPolicyEngine().evaluate(policy_context, policy_fixture)
+        if decision.status != DecisionStatus.ALLOW:
+            raise PolicyDeniedError(
+                f"{decision.status.value} {decision.rule_id}: {decision.reason}"
+            )
+        if policy_context is None or policy_context.venture_id != venture.id:
+            raise PolicyDeniedError("DENY FC-013: policy context does not match run venture.")
+        if policy_context.resource_id != venture.id:
+            raise PolicyDeniedError("DENY FC-014: policy resource does not match run venture.")
+        return self.start_run(
+            run_id=run_id,
+            trace_id=trace_id,
+            request_id=request_id,
+            coordinator_id=coordinator_id,
+            venture=venture,
+            assessment=assessment,
+            fixture=fixture,
+            objective=objective,
+            plan_steps=plan_steps,
+        )
 
     def start_run(
         self,
