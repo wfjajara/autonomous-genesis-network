@@ -258,29 +258,12 @@ class TestI5IntegratedQA(unittest.TestCase):
         self.assertNotIn("PASSWORD", serialized)
 
     def test_T13_incompatible_schema_version_is_rejected(self):
-        store = SQLiteTraceStore(":memory:")
-        store._connection.execute(
-            "UPDATE agn_metadata SET value = '999' WHERE key = 'schema_version'"
-        )
-        store.close()
-        with self.assertRaisesRegex(ValueError, "unsupported AGN database schema"):
-            SQLiteTraceStore(":memory:") if False else self._open_incompatible_schema()
-
-    @staticmethod
-    def _open_incompatible_schema():
-        # Reproduce a database carrying an unsupported schema without retaining
-        # a test artifact: use a temporary file and remove it after the failed open.
-        handle, database = tempfile.mkstemp(prefix="agn-i5-schema-", suffix=".sqlite3")
-        os.close(handle)
-        try:
-            with SQLiteTraceStore(database) as store:
-                store._connection.execute(
-                    "UPDATE agn_metadata SET value = '999' WHERE key = 'schema_version'"
-                )
-            return SQLiteTraceStore(database)
-        finally:
-            if os.path.exists(database):
-                os.remove(database)
+        with SQLiteTraceStore(":memory:") as store:
+            store._connection.execute(
+                "UPDATE agn_metadata SET value = '999' WHERE key = 'schema_version'"
+            )
+            with self.assertRaisesRegex(ValueError, "unsupported AGN database schema"):
+                store._initialize()
 
     def test_T14_two_ventures_remain_isolated(self):
         first, second = make_run("114"), make_run("115")
