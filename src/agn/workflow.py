@@ -75,6 +75,7 @@ class LocalCoordinator:
         self.request_id = request_id
         self.coordinator_id = coordinator_id
         self._events: list[WorkflowEvent] = []
+        self._executed = False
 
     def _record(self, event_type: str, stage: WorkflowStage,
                 description: str) -> WorkflowEvent:
@@ -100,6 +101,8 @@ class LocalCoordinator:
         objective: str,
         plan_steps: tuple[str, ...],
     ) -> WorkflowRun:
+        if self._executed:
+            raise ValueError(f"run already executed: {self.run_id}")
         require_non_empty(objective, "objective")
         if not plan_steps:
             raise ValueError("plan_steps must contain at least one step")
@@ -162,6 +165,7 @@ class LocalCoordinator:
             stage = WorkflowStage.TASK_READY
             self._record("TASK_READY", stage, "First synthetic task is READY; not dispatched.")
 
+        self._executed = True
         return WorkflowRun(
             run_id=self.run_id,
             trace_id=self.trace_id,
@@ -205,11 +209,12 @@ class LocalWorkflowRuntime:
             request_id=request_id,
             coordinator_id=coordinator_id,
         )
-        self._coordinators[run_id] = coordinator
-        return coordinator.execute(
+        result = coordinator.execute(
             venture=venture,
             assessment=assessment,
             fixture=fixture,
             objective=objective,
             plan_steps=plan_steps,
         )
+        self._coordinators[run_id] = coordinator
+        return result
