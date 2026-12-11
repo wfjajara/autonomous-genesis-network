@@ -18,10 +18,12 @@
 
 - A simulated approval is test data, not CEO approval, a grant, or production authorization.
 - READY means planned and available in the synthetic workflow only; the task is not dispatched or executed.
-- No persistence, database, filesystem writes at runtime, network, credentials, external tools, agent runtime, policy enforcement, retry, concurrency, multiworker, failover, or distributed fencing.
+- No persistence, database, filesystem writes at runtime, network, credentials, external tools, production policy enforcement, retry, concurrency, multiworker, failover, or distributed fencing.
 - The coordinator registry is process-local and does not prove global uniqueness or reservation/fencing.
 - The event list is in-memory trace data, not an immutable audit ledger.
-- The runtime does not implement I3 fail-closed policy controls or I4 persistence/readback/reconciliation.
+- I3 adds a separate fail-closed policy simulation in `src/agn/controls.py` and a guarded entrypoint `LocalWorkflowRuntime.start_controlled_run`; see `docs/architecture/fail-closed-controls-v0.1.md`.
+- The legacy `start_run` method remains a low-level, in-memory synthetic test primitive for I2 compatibility. It cannot perform external effects; controlled workflow entry must use `start_controlled_run`.
+- I4 persistence/readback/reconciliation is not implemented.
 
 ## Local smoke check (Windows CMD)
 
@@ -39,3 +41,8 @@ The command is a local validation instruction. It must be run on the CEO's Windo
 - GitHub readback: confirmed after commit; final content readback follows the hardening update.
 - Local smoke check: pending CEO execution.
 - I3–I6: not started.
+
+
+## I3 relationship
+
+I3 is implemented as a separate control boundary. It does not change the deterministic behavior of the I2 smoke check above. For policy-gated workflow execution, use `LocalWorkflowRuntime.start_controlled_run` with an explicit `PolicyContext` and time-bounded synthetic `PolicyFixture`. Missing or invalid control inputs do not execute the controlled workflow.
