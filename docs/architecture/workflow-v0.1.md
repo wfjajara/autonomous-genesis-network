@@ -28,7 +28,7 @@
 Run from the repository root:
 
 ```bat
-py -3.14 -c "import sys; sys.path.insert(0, 'src'); from agn.domain import Venture, Assessment, DecisionFixture; from agn.domain.types import LifecycleStage, DecisionFixtureOutcome; from agn.workflow import LocalWorkflowRuntime, WorkflowStage; v=Venture('SYN-VEN-002','Synthetic Venture',LifecycleStage.INTAKE); a=Assessment('SYN-AST-002',v.id); f=DecisionFixture('SYN-DEC-002',v.id,DecisionFixtureOutcome.APPROVED_SIMULATED); r=LocalWorkflowRuntime().start_run(run_id='SYN-RUN-002',trace_id='SYN-TRC-002',request_id='SYN-REQ-002',coordinator_id='SYN-COORD-002',venture=v,assessment=a,fixture=f,objective='Demonstrate local workflow',plan_steps=('Prepare synthetic task','Review synthetic result')); assert r.stage == WorkflowStage.TASK_READY; assert r.simulation_only and r.task is not None and r.task.status.value == 'READY'; assert len(r.events) == 5; print('I2: PASS')"
+py -3.14 -c "import sys; sys.path.insert(0, 'src'); from agn.domain import Venture, Assessment, DecisionFixture; from agn.domain.types import LifecycleStage, DecisionFixtureOutcome; from agn.workflow import LocalWorkflowRuntime, WorkflowStage; v=Venture('SYN-VEN-002','Synthetic Venture',LifecycleStage.INTAKE); a=Assessment('SYN-AST-002',v.id); f=DecisionFixture('SYN-DEC-002',v.id,DecisionFixtureOutcome.APPROVED_SIMULATED); r=LocalWorkflowRuntime().start_run(run_id='SYN-RUN-002',trace_id='SYN-TRC-002',request_id='SYN-REQ-002',coordinator_id='SYN-COORD-002',venture=v,assessment=a,fixture=f,objective='Demonstrate local workflow',plan_steps=('Prepare synthetic task','Review synthetic result')); assert r.stage == WorkflowStage.TASK_READY; assert r.simulation_only and r.task is not None and r.task.status.value == 'READY'; assert len(r.events) == 6; print('I2: PASS')"
 ```
 
 The command is a local validation instruction. It must be run on the CEO's Windows machine; repository writes and GitHub readback do not prove local execution.
@@ -36,6 +36,6 @@ The command is a local validation instruction. It must be run on the CEO's Windo
 ## Slice status
 
 - I2 source and documentation: implemented on the authorized prototype branch.
-- GitHub readback: pending until the files are fetched after commit.
+- GitHub readback: confirmed after commit; final content readback follows the hardening update.
 - Local smoke check: pending CEO execution.
 - I3–I6: not started.
