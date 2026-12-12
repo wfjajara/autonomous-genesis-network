@@ -2,18 +2,36 @@
 
 # Environment & Secrets (AIOX)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.key
 *.pem
+# Credential files that must never be committed accidentally
+.npmrc
+id_rsa*
+*.p12
+*.pfx
+.netrc
+.git-credentials
+.aws/
+credentials.json
+secrets.json
+*service-account*.json
+.envrc
+*.kdbx
+*.token
 
 # Dependencies (AIOX)
 node_modules/
-node_modules
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
 
 # Build & Logs (AIOX)
 dist/
 build/
+coverage/
 *.log
 logs/
 
