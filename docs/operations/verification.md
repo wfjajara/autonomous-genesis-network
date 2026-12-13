@@ -22,6 +22,8 @@ Comando (a partir da raiz, com a branch checkoutada ou em worktree):
 
 ```powershell
 py -3.14 -m unittest discover -s tests -v
+# Esperado hoje (reprodução em 2026-12-12): Ran 15 tests — FAILED (errors=1, skipped=1)
+# NÃO confundir um eventual "OK" futuro com o estado registrado sem nova evidência.
 ```
 
 Stdlib-only (unittest), zero dependencias; `pyproject.toml` da branch exige
