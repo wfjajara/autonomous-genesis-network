@@ -11,6 +11,16 @@
 > (opcoes A/B/C e plano faseado) e o
 > [`backlog`](docs/operations/backlog.md).
 
+## Trabalhando neste repo (worktree-first)
+
+Trabalhe a partir de um worktree dedicado (branch propria a partir de `origin/mvp/local-prototype`), nao direto no checkout de `main`:
+
+```powershell
+git worktree add ../autonomous-genesis-network-wt -b trabalho/<tema> origin/mvp/local-prototype
+```
+
+`main` fica como placeholder de governanca; a promocao do prototipo segue o plano faseado em `docs/architecture/ARCHITECTURE.md` e a suite da branch deve estar verde antes de qualquer merge.
+
 ## Estado dos testes do prototipo (gate VERMELHO)
 
 A promocao da branch p/ `main` esta **bloqueada por teste vermelho**,

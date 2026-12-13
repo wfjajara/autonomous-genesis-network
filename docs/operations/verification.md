@@ -68,3 +68,4 @@ Ate la: branch congelada e protegida pela tag
   (`.nvmrc`); produto Python exige 3.14 (pin da branch, nao deste gate).
 - CI remota custom: nenhuma pre-existente neste repo (zero workflows/runs);
   `ci.yml` novo roda so o Gate A. Nao reportar "CI verde" sem run executada.
+- 2026-12-13 (organizacao repo-a-repo): verify required completo (incl. `.gitattributes`/`.gitignore`/`CODEOWNERS`), `engines.node` alinhado ao pin 24 do `.nvmrc`, CI sem filtro `paths:`; `node scripts/verify.mjs` ALL OK local (HEAD base `349f48f`).

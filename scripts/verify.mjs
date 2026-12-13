@@ -38,6 +38,8 @@ const required = [
   "docs/operations/env-baseline.md",
   "docs/operations/aiox-runtime.md",
   "docs/architecture/ARCHITECTURE.md",
+  ".gitattributes",
+  ".gitignore",
   ".github/CODEOWNERS",
   ".github/workflows/ci.yml",
   ".github/dependabot.yml",
