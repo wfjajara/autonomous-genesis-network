@@ -46,6 +46,11 @@ class ReadbackResult:
     checksum: str
     reconciliation: ReconciliationResult
 
+    @property
+    def exists(self) -> bool:
+        """Whether the run was found in the store (delegates to reconciliation)."""
+        return self.reconciliation.exists
+
 
 def _canonical_json(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
