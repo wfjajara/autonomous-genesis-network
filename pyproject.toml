@@ -1,0 +1,9 @@
+[project]
+name = "autonomous-genesis-network"
+version = "0.1.0"
+description = "Local, deterministic prototype skeleton for Autonomous Genesis Network"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

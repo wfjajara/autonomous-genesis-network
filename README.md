@@ -1,68 +1,48 @@
 # autonomous-genesis-network
 
-> **STATUS (2026-12-12): `main` NAO contem produto executavel.**
-> Esta branch default contem apenas o runtime AIOX vendorizado e a
-> governanca documental. O unico codigo de produto do repo — o prototipo
-> local deterministico `src/agn/` (simulador sintetico fail-closed,
-> incrementos I1–I5) — vive na branch remota
-> **`origin/mvp/local-prototype`** (`47118ec603a0bdb069e49b2ef95bfb9402f79e6c`),
-> preservada tambem pela tag `preservation/mvp-local-prototype-2026-12-12`.
-> Ver [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md)
-> (opcoes A/B/C e plano faseado) e o
+## STATUS (2026-12-23): `main` passa a conter o prototipo executavel (Fase 1)
+
+> `main` contem o runtime AIOX vendorizado + o prototipo Python `src/agn/`
+> (simulador sintetico fail-closed, incrementos I1–I5), **promovido** da branch
+> `mvp/local-prototype` via merge ordinario apos a suite verde (evidencia em
+> [`docs/operations/verification.md`](docs/operations/verification.md)).
+> A branch `origin/mvp/local-prototype` e a tag
+> `preservation/mvp-local-prototype-2026-12-12` (`47118ec`) preservam o
+> historico; a branch sera aposentada apenas apos publicacao + CI verde
+> (Fase 3). Plano completo em
+> [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) e
 > [`backlog`](docs/operations/backlog.md).
 
-## Trabalhando neste repo (worktree-first)
-
-Trabalhe a partir de um worktree dedicado (branch propria a partir de `origin/mvp/local-prototype`), nao direto no checkout de `main`:
+## Suite do prototipo (Python)
 
 ```powershell
-git worktree add ../autonomous-genesis-network-wt -b trabalho/<tema> origin/mvp/local-prototype
-```
-
-`main` fica como placeholder de governanca; a promocao do prototipo segue o plano faseado em `docs/architecture/ARCHITECTURE.md` e a suite da branch deve estar verde antes de qualquer merge.
-
-## Estado dos testes do prototipo (gate VERMELHO)
-
-A promocao da branch p/ `main` esta **bloqueada por teste vermelho**,
-medido nesta onda (Python 3.14.7, worktree temporario da branch):
-
-```text
 py -3.14 -m unittest discover -s tests -v
-Ran 15 tests — FAILED (errors=1, skipped=1)   # 13 pass
-test_T07_duplicate_run_and_event_identity_are_rejected ... ERROR
-  AttributeError: 'ReadbackResult' object has no attribute 'exists'
+# Ran 15 tests — OK (skipped=1)   # 14 pass, 1 skip legitimo (T15)
 ```
 
-O resultado documentado nos docs I5 da branch ("14 pass, 1 skipped") **nao
-reproduz**: T07 espera `readback(run).exists == False` p/ run rejeitado, mas
-`ReadbackResult` nao tem campo `exists` — mismatch de contrato entre teste e
-`src/agn/persistence.py`. Corrigir (decidir a semantica) e trabalho de
-produto na branch; merge so depois de suíte verde (14 pass + 1 skip T15).
-Detalhes em [`docs/operations/verification.md`](docs/operations/verification.md).
+Stdlib-only, zero dependencias (`pyproject.toml` exige Python >=3.14).
+O `RUN-I5.bat` faz `git pull` dentro do runner, trava a branch e usa `pause` —
+**nao e gate**; vira atalho de verificacao na Fase 2 (`scripts/verify.ps1`/
+`verify.sh`).
 
-## Como rodar a suite do prototipo (na branch)
+## Verificacao (Gate A — estrutural)
 
-```powershell
-git checkout mvp/local-prototype   # ou worktree temporario a partir de origin/mvp/local-prototype
-py -3.14 -m unittest discover -s tests -v
+```bash
+npm run verify              # estrutura + encoding + higiene git + guards de honestidade
+node scripts/verify.mjs     # equivalente direto
 ```
 
-Stdlib-only, zero dependencias (`pyproject.toml` da branch exige Python
->=3.14). Nao use `RUN-I5.bat` como gate: ele faz `git pull` dentro do runner.
+Cobre: arquivos P1 obrigatorios; encoding UTF-8 estrito; `.env` fora do git.
+A CI (`.github/workflows/ci.yml`) roda so este gate; `python-tests.yml` entra
+na Fase 2.
 
 ## Layout (honesto)
 
 | Area | Conteudo |
 |---|---|
-| `main` (este branch) | Runtime AIOX vendorizado (`.aiox-core/` 1.191 + espelhos 321) + docs de governanca. **Sem `src/`, sem testes, sem entrypoint.** |
-| `origin/mvp/local-prototype` | Prototipo Python `src/agn/` + `tests/test_i5_integrated.py` + docs I1–I5. Simulador single-process: sem rede, agentes, CLI/API/UI ou execucao real de tarefas |
+| `main` (este branch) | Vendor AIOX (`.aiox-core/` 1.191 + espelhos 321) + prototipo Python `src/agn/` + `tests/test_i5_integrated.py` + docs de governanca. Fase 1 promovida. |
+| `origin/mvp/local-prototype` | Historico de origem do prototipo + docs I1–I5 (preservado pela tag `preservation/mvp-local-prototype-2026-12-12`). |
 | `.aiox-core/scripts/diagnostics/health-dashboard/` | Ferramenta de diagnostico do framework — nao e produto deste repo |
-
-## Verificacao desta branch (estrutural)
-
-```bash
-npm run verify    # estrutura + encoding + .env fora do git (sem testes de produto em main)
-```
 
 ## Documentacao
 
@@ -70,5 +50,11 @@ npm run verify    # estrutura + encoding + .env fora do git (sem testes de produ
   [Verification](docs/operations/verification.md) ·
   [Env baseline](docs/operations/env-baseline.md) ·
   [AIOX runtime](docs/operations/aiox-runtime.md)
-- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) ·
-  [Security (reporte)](SECURITY.md)
+- [Changelog](CHANGELOG.md) · [Contribuicoes](CONTRIBUTING.md) ·
+  [Seguranca (reporte)](SECURITY.md)
+
+> Convencao: `operations/` = fonte viva; `reports/` = evidencia datada
+> (nao reescrever, so acrescentar novos reports). O relatorio de auditoria
+> interna de 2026-12-12 foi removido da arvore publica (commit `1ea1aff`,
+> "security: remove internal audit report from public tree") e vive na branch
+> privada `security/private-audit-docs-2026-12-13`.
