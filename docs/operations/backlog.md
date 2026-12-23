@@ -13,7 +13,7 @@ Criado pelo ciclo diario `repo-maintainer` em 2026-12-12 (correcao documental se
 ## Pendente
 
 - [x] **MEDIA** Onda de estruturacao P0/P1 adaptada (CEO autorizou 2026-12-12): docs index/operations/architecture, CHANGELOG, LICENSE, SECURITY/CONTRIBUTING/CODEOWNERS (ausentes), .editorconfig/.nvmrc/.gitattributes, `scripts/verify.mjs` estrutural. Ver revisao abaixo.
-- [ ] **CRITICA (reclassificada de BAIXA)** Branch `mvp/local-prototype` contem todo o produto e nao pode ser descartada como lixo: destino = corrigir T07 na branch → suite verde → merge ordinario p/ `main` (plano em `docs/architecture/ARCHITECTURE.md`). Ate la, tag de preservacao protege o tip.
+- [x] **CRITICA (reclassificada de BAIXA)** — RESOLVIDA em 2026-12-23: T07 corrigido na branch (commit `8af0f64`), suíte verde anexada (`Ran 15 tests — OK (skipped=1)`), merge ordinario executado para `main` na promocao Fase 1. Evidencia anexada no commit da promocao e em `docs/operations/verification.md`. Tag de preservacao `preservation/mvp-local-prototype-2026-12-12` (`47118ec`) mantida.
 
 ## Corrigendum 2026-12-12 (revisao multi-lente — nao reescreve a inspecao acima)
 

@@ -19,7 +19,14 @@ release); entries below are seeded from git history headlines only.
   `.github/workflows/ci.yml`, `.github/dependabot.yml`.
 - Preservation tag `preservation/mvp-local-prototype-2026-12-12` =
   `47118ec603a0bdb069e49b2ef95bfb9402f79e6c` pushed before the wave; the
-  product branch itself was NOT merged or deleted.
+  product branch itself was NOT merged or deleted until the gate was green.
+- Promotion Fase 1: branch `mvp/local-prototype` merged into `main` via
+  ordinary (non-squash) merge `3581e09` after T07 fix (`ReadbackResult.exists`
+  delegating to `reconciliation.exists`, branch commit `8af0f64`) and attached
+  green suite (`Ran 15 tests — OK (skipped=1)`). Tag preserved.
+- Gate A structural verify updated: README keeps pointer to `mvp/local-prototype`
+  and documents that `main` now holds the promoted prototype; Gate B Python
+  suite runs on `main` and is green.
 
 ### Changed
 - README rewritten honestly: `main` declares it contains no executable

@@ -47,12 +47,13 @@ const required = [
 for (const rel of required) ok(`exists ${rel}`, fs.existsSync(path.join(root, rel)));
 
 // 2) honesty guards: README must keep pointing at the branch holding the
-//    product and must not claim main is executable yet
+//    product and must record that main now holds the promoted prototype.
 const readme = fs.existsSync(path.join(root, "README.md"))
   ? fs.readFileSync(path.join(root, "README.md"), "utf8")
   : "";
-ok("README points to mvp/local-prototype branch", readme.includes("mvp/local-prototype"));
-ok("README declares main has no executable product", /main.*execut/i.test(readme));
+ok("README keeps pointer to mvp/local-prototype branch", readme.includes("mvp/local-prototype"));
+ok("README documents main now holds the promoted prototype",
+  /main.*prototip|main contains the executable prototype/i.test(readme));
 
 // 3) strict UTF-8 + living-docs mojibake guard
 const livingDocs = [
@@ -84,6 +85,6 @@ for (const rel of livingDocs) {
 const trackedEnv = run("git", ["ls-files", "--", ".env"], { cwd: root });
 ok(".env not tracked by git", trackedEnv.status === 0 && trackedEnv.stdout.trim() === "");
 
-console.log("NOTE  main has no product tests by design; the branch suite is RED at T07 (see docs/operations/verification.md)");
+console.log("NOTE  main now holds the promoted prototype (src/agn + tests); Gate B runs Python suite (see docs/operations/verification.md)");
 console.log(failed === 0 ? "\nALL OK" : `\n${failed} CHECK(S) FAILED`);
 process.exit(failed === 0 ? 0 : 1);
